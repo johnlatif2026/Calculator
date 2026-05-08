@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculator</title>
+
+  <style>
+    body{
+      margin:0;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      background:#111;
+      font-family:Arial;
+    }
+
+    .calculator{
+      width:320px;
+      background:#1c1c1c;
+      padding:20px;
+      border-radius:20px;
+      box-shadow:0 0 20px rgba(0,0,0,.5);
+    }
+
+    .display{
+      width:100%;
+      height:70px;
+      border:none;
+      border-radius:10px;
+      margin-bottom:15px;
+      font-size:32px;
+      text-align:right;
+      padding-right:10px;
+      background:#000;
+      color:#fff;
+    }
+
+    .buttons{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:10px;
+    }
+
+    button{
+      height:65px;
+      border:none;
+      border-radius:15px;
+      font-size:22px;
+      cursor:pointer;
+      background:#333;
+      color:white;
+    }
+
+    button:hover{
+      opacity:.8;
+    }
+
+    .equal{
+      background:orange;
+      color:black;
+    }
+
+    .clear{
+      background:red;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calculator">
+    <input type="text" id="display" class="display" disabled />
+
+    <div class="buttons">
+      <button onclick="clearDisplay()" class="clear">C</button>
+      <button onclick="append('/')">÷</button>
+      <button onclick="append('*')">×</button>
+      <button onclick="deleteLast()">⌫</button>
+
+      <button onclick="append('7')">7</button>
+      <button onclick="append('8')">8</button>
+      <button onclick="append('9')">9</button>
+      <button onclick="append('-')">-</button>
+
+      <button onclick="append('4')">4</button>
+      <button onclick="append('5')">5</button>
+      <button onclick="append('6')">6</button>
+      <button onclick="append('+')">+</button>
+
+      <button onclick="append('1')">1</button>
+      <button onclick="append('2')">2</button>
+      <button onclick="append('3')">3</button>
+      <button onclick="append('.')">.</button>
+
+      <button onclick="append('0')" style="grid-column: span 2;">0</button>
+      <button onclick="calculate()" class="equal" style="grid-column: span 2;">=</button>
+    </div>
+  </div>
+
+<script>
+  const display = document.getElementById("display");
+
+  function sendToDashboard(action, value){
+    fetch("/save", {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        action,
+        value
+      })
+    });
+  }
+
+  function append(value){
+    display.value += value;
+
+    sendToDashboard("write", display.value);
+  }
+
+  function deleteLast(){
+    display.value = display.value.slice(0,-1);
+
+    sendToDashboard("delete", display.value);
+  }
+
+  function clearDisplay(){
+    display.value = "";
+
+    sendToDashboard("clear", "");
+  }
+
+  function calculate(){
+    try{
+      const result = eval(display.value);
+
+      display.value = result;
+
+      // لما يدوس = النتيجة تفضل ثابتة
+      sendToDashboard("result", result);
+    }catch{
+      display.value = "Error";
+    }
+  }
+</script>
+
+</body>
+</html>
