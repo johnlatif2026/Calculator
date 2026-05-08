@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard</title>
+
+  <style>
+    body{
+      margin:0;
+      background:#0f172a;
+      color:white;
+      font-family:Arial;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      flex-direction:column;
+    }
+
+    h1{
+      margin-bottom:20px;
+    }
+
+    .box{
+      width:350px;
+      min-height:120px;
+      background:#1e293b;
+      border-radius:20px;
+      padding:20px;
+      font-size:35px;
+      word-wrap:break-word;
+      text-align:right;
+    }
+
+    .status{
+      margin-top:15px;
+      color:#94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Calculator Dashboard</h1>
+
+<div class="box" id="liveData"></div>
+
+<div class="status" id="status"></div>
+
+<script>
+  async function getData(){
+    const res = await fetch("/data");
+    const data = await res.json();
+
+    document.getElementById("liveData").innerText = data.value;
+    document.getElementById("status").innerText =
+      "Last Action: " + data.action;
+  }
+
+  setInterval(getData, 300);
+</script>
+
+</body>
+</html>
